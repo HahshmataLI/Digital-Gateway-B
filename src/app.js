@@ -19,29 +19,11 @@ const errorMiddleware = require('./middleware/error');
 const app = express();
 
 // Middleware
-const allowedOrigins = [
-  'http://localhost:4200', // local dev
-  process.env.FRONTEND_URL || 'https://your-frontend-domain.com' // deployed frontend
-];
-
+app.use(helmet());
 app.use(cors({
-  origin: function(origin, callback) {
-    // allow requests with no origin (like Postman or mobile apps)
-    if (!origin) return callback(null, true);
-
-    if (allowedOrigins.indexOf(origin) === -1) {
-      return callback(new Error('CORS policy blocked this origin'), false);
-    }
-    return callback(null, true);
-  },
-  methods: ['GET','POST','PUT','PATCH','DELETE','OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-  credentials: true,
-  preflightContinue: false,
-  optionsSuccessStatus: 204
+  origin: process.env.FRONTEND_URL || 'https://digital-gateway-f.vercel.app',
+  credentials: true
 }));
-
-
 app.use(morgan('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
