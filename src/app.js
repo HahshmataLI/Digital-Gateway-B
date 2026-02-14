@@ -1,0 +1,63 @@
+const express = require('express');
+const cors = require('cors');
+const helmet = require('helmet');
+const morgan = require('morgan');
+const cookieParser = require('cookie-parser');
+const courseRoutes = require('./routes/courses');
+// Import routes
+const attendanceRoutes = require('./routes/attendance');
+
+const userRoutes = require('./routes/users');
+const authRoutes = require('./routes/auth');
+const leadRoutes = require('./routes/leads');
+const enrollmentRoutes = require('./routes/enrollments');
+const batchRoutes = require('./routes/batches');
+const paymentRoutes = require('./routes/payments');
+// Import middleware
+const errorMiddleware = require('./middleware/error');
+
+const app = express();
+
+// Middleware
+app.use(helmet());
+app.use(cors({
+  origin: process.env.FRONTEND_URL || 'http://localhost:4200',
+  credentials: true
+}));
+app.use(morgan('dev'));
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
+
+// API Routes
+app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/attendance', attendanceRoutes);
+
+app.use('/api/leads', leadRoutes);
+app.use('/api/courses', courseRoutes);
+app.use('/api/enrollments', enrollmentRoutes);
+app.use('/api/batches', batchRoutes);
+app.use('/api/payments', paymentRoutes);
+// Health check
+app.get('/health', (req, res) => {
+  res.status(200).json({ 
+    status: 'OK', 
+    message: 'Digital Gateway CRM API is running',
+    timestamp: new Date().toISOString()
+  });
+});
+
+// 404 handler - FIXED FOR EXPRESS 5
+// Use a regular function middleware without path pattern
+app.use((req, res, next) => {
+  res.status(404).json({
+    success: false,
+    message: `Route ${req.originalUrl} not found`
+  });
+});
+
+// Error middleware
+app.use(errorMiddleware);
+
+module.exports = app;
